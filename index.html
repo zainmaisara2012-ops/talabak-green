@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلبك - حلب | توصيل أكل</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma;-webkit-touch-callout:none;user-select:none}
+body{background:#F6F8F6;padding-bottom:40px}
+header{background:#1DB954;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:22px}
+header span{background:#fff;color:#1DB954;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.search{margin:16px;background:#fff;border-radius:12px;padding:12px;display:flex;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.search input{border:none;outline:none;flex:1;font-size:15px;user-select:text}
+.offer{margin:0 16px;background:linear-gradient(135deg,#1DB954,#0FA344);color:#fff;border-radius:16px;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.offer h2{font-size:28px}
+.offer button{background:#FFC107;border:none;padding:8px 16px;border-radius:20px;font-weight:bold;margin-top:10px;cursor:pointer}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px;scrollbar-width:none}
+.cats button{border:none;padding:9px 18px;border-radius:20px;background:#fff;cursor:pointer;font-weight:bold;white-space:nowrap}
+.cats button.active{background:#1DB954;color:#fff}
+.grid{padding:0 16px 90px;display:grid;gap:16px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);cursor:pointer}
+.card img{width:100%;height:170px;object-fit:cover}
+.card-body{padding:12px}
+.card-body h3{font-size:17px}
+.row{display:flex;justify-content:space-between;margin-top:6px;color:#666;font-size:13px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee}
+.bottom div{text-align:center;font-size:12px;color:#888;cursor:pointer}
+.bottom div.active{color:#1DB954;font-weight:bold}
+.cart-float{position:fixed;bottom:75px;left:16px;right:16px;background:#1DB954;color:#fff;padding:14px;border-radius:12px;display:none;justify-content:space-between;font-weight:bold}
+#regModal{position:fixed;inset:0;background:#1DB954;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.reg-box{background:#fff;width:100%;max-width:420px;border-radius:22px;padding:24px;text-align:center}
+.reg-box input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;user-select:text;font-size:15px}
+.reg-box textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;user-select:text;font-size:15px}
+.reg-box button{width:100%;background:#1DB954;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:bold;font-size:16px;margin-top:14px}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:200}
+#orderModal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px}
+.modal button{width:100%;background:#1DB954;color:#fff;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;margin-top:12px}
+.empty{background:#fff;margin:0 16px;padding:30px;border-radius:16px;text-align:center;color:#888}
+.topbar{display:flex;gap:8px;padding:0 16px}
+.topbar button{flex:1;border:none;padding:11px;border-radius:12px;font-weight:bold;background:#fff;cursor:pointer}
+.topbar button.active{background:#1DB954;color:#fff}
+.section{padding:16px;display:flex;justify-content:space-between}
+.walletBox{background:#fff;margin:12px 16px;padding:14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;border:2px solid #FFC107}
+.walletBox b{color:#1DB954;font-size:19px}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="toast"></div>
+<div id="regModal">
+<div class="reg-box">
+<div style="font-size:60px">🛵</div>
+<h2 style="font-size:28px">أهلا فيك بـ <span style="color:#1DB954">طلبك</span></h2>
+<p style="color:#888;margin-top:6px">حلب - توصيل أكل بسرعة</p>
+<p style="margin-top:14px;font-weight:bold;text-align:right">عبي بياناتك مشان نوصلك صح 👇</p>
+<input id="cName" placeholder="اسمك الكامل - مثال: محمد الحلبي">
+<input id="cPhone" placeholder="رقم موبايلك - مثال: 0933xxxxxx">
+<textarea id="cAddress" placeholder="عنوانك الدقيق - الشارع - البناية - الطابق - الشقة - جنب شو"></textarea>
+<input id="cNote" placeholder="علامة مميزة للبيت (اختياري)">
+<button onclick="register()">دخول واطلب الآن ✅</button>
+<p style="font-size:11px;color:#aaa;margin-top:10px">بياناتك بتروح للأدمن زين - 0934845767 فقط</p>
+</div>
+</div>
+<header>
+<div>
+<div style="font-size:12px;opacity:.8">توصيل إلى</div>
+<b id="userAddr">حلب 📍</b>
+</div>
+<span id="bell">🔔</span>
+</header>
+<div style="background:#fff;margin:12px 16px;padding:12px;border-radius:12px;display:flex;justify-content:space-between">
+<span id="userInfo">أهلا فيك 👋</span>
+<span style="color:#1DB954;font-weight:bold" onclick="editProfile()">تعديل بياناتي ✏️</span>
+</div>
+<div class="walletBox">
+<div>
+<div style="font-size:13px;color:#888">💰 محفظتي</div>
+<b id="walletBalance">0 ل.س</b>
+<div style="font-size:12px;color:#888" id="walletNote">الأدمن زين بيعبيها الك</div>
+</div>
+<div style="font-size:32px">💰</div>
+</div>
+<div class="search">
+🔍
+<input id="searchInput" placeholder="ابحث عن مطعم أو وجبة..." oninput="render()">
+</div>
+<div class="topbar">
+<button class="active">🛵 توصيل</button>
+<button>🏃 استلام</button>
+<button>🍽️ حجز</button>
+</div>
+<br>
+<div class="offer">
+<div>
+<h2>طلبك</h2>
+<p>مطاعم حلب الحقيقية</p>
+<p>انت بتضيف المطاعم من الأدمن</p>
+<button id="offerBtn">اطلب الآن</button>
+</div>
+<div style="font-size:50px">🍔</div>
+</div>
+<div class="cats" id="cats"></div>
+<div class="section">
+<h3>المطاعم والأصناف الحقيقية 🔥</h3>
+<a style="color:#1DB954;font-weight:bold">الكل ←</a>
+</div>
+<div style="padding:0 16px 10px">
+<p style="color:#888;font-size:13px">هون بيطلع بس اللي المطعم ضافو بنفسو، ما في شي وهمي</p>
+</div>
+<div class="grid" id="grid"></div>
+<div class="cart-float" id="cartBar">
+<span id="cartText">السلة: 0</span>
+<span id="checkoutBtn">اطلب الآن →</span>
+</div>
+<div class="bottom">
+<div class="active">🏠<br>الرئيسية</div>
+<div id="cartBtn">🛒<br>السلة</div>
+<div id="ordersBtn">📦<br>طلباتي</div>
+<div onclick="editProfile()">👤<br>حسابي</div>
+</div>
+<div id="orderModal">
+<div class="modal">
+<h3>✅ تم استلام طلبك!</h3>
+<p id="orderDetails" style="margin:10px 0;color:#666"></p>
+<div style="background:#F6F8F6;padding:12px;border-radius:10px">
+🚴 تم إرسال طلبك للمطعم...
+<br>
+<progress value="20" max="100" style="width:100%"></progress>
+</div>
+<button id="trackBtn">تتبع الطلب</button>
+<button style="background:#eee;color:#333" id="closeBtn">إغلاق</button>
+</div>
+</div>
+<script>
+function toast(t){
+let e=document.getElementById("toast");
+e.innerText=t;
+e.style.display="block";
+setTimeout(()=>e.style.display="none",2000);
+}
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("copy",e=>e.preventDefault());
+function refreshWallet(){
+let u=JSON.parse(localStorage.getItem("talabak_current_customer")||"null");
+let all=JSON.parse(localStorage.getItem("talabak_customers")||"[]");
+if(u){
+let fresh=all.find(c=>c.phone===u.phone);
+if(fresh){
+u.wallet=fresh.wallet||0;
+localStorage.setItem("talabak_current_customer",JSON.stringify(u));
+}
+document.getElementById("walletBalance").innerText=(u.wallet||0).toLocaleString()+" ل.س";
+}
+}
+setInterval(refreshWallet,2000);
+function register(){
+let n=document.getElementById("cName").value.trim();
+let p=document.getElementById("cPhone").value.trim();
+let a=document.getElementById("cAddress").value.trim();
+let note=document.getElementById("cNote").value.trim();
+if(!n||!p||!a){toast("عبي اسمك ورقمك وعنوانك الدقيق");return;}
+let customers=JSON.parse(localStorage.getItem("talabak_customers")||"[]");
+let old=customers.find(c=>c.phone===p);
+let wallet=old?old.wallet||0:0;
+let obj={name:n,phone:p,address:a,note:note,wallet:wallet,orders:1,last:new Date().toLocaleString()};
+let idx=customers.findIndex(c=>c.phone===p);
+if(idx>=0) customers[idx]=obj; else customers.push(obj);
+localStorage.setItem("talabak_customers",JSON.stringify(customers));
+localStorage.setItem("talabak_current_customer",JSON.stringify(obj));
+showUser(obj);
+document.getElementById("regModal").style.display="none";
+refreshWallet();
+toast("أهلا فيك "+n+" ✅");
+}
+function showUser(u){
+document.getElementById("userInfo").innerText="👋 "+u.name+" - "+u.phone;
+document.getElementById("userAddr").innerText=u.address.substring(0,35)+" 📍";
+}
+function editProfile(){
+let u=JSON.parse(localStorage.getItem("talabak_current_customer")||"null");
+if(u){
+document.getElementById("cName").value=u.name;
+document.getElementById("cPhone").value=u.phone;
+document.getElementById("cAddress").value=u.address;
+document.getElementById("cNote").value=u.note||"";
+}
+document.getElementById("regModal").style.display="flex";
+}
+let saved=JSON.parse(localStorage.getItem("talabak_current_customer")||"null");
+if(saved){document.getElementById("regModal").style.display="none";showUser(saved);refreshWallet();}
+let cur="الكل";
+let cnt=0;
+let total=0;
+const cats=["الكل","شاورما","برغر","بيتزا","مشاوي","حلويات"];
+function renderCats(){
+document.getElementById("cats").innerHTML=cats.map(c=>{return `<button class="${c===cur?'active':''}" onclick="setCat('${c}')">${c}</button>`;}).join("");
+}
+function setCat(c){cur=c;renderCats();render();}
+function getRealData(){
+let rests=JSON.parse(localStorage.getItem("talabak_rests")||"[]");
+let all=[];
+rests.forEach(r=>{
+if(r.items && r.items.length){
+r.items.forEach(it=>{all.push({restName:r.name,restCat:r.cat||"شاورما",restImg:r.img||"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600",itemName:it.name,itemPrice:parseInt(it.price)||0,itemDesc:it.desc||""});});
+} else {
+all.push({restName:r.name,restCat:r.cat||"شاورما",restImg:r.img||"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600",itemName:null,itemPrice:0,itemDesc:""});
+}
+});
+return all;
+}
+function render(){
+let q=document.getElementById("searchInput").value.toLowerCase();
+let list=getRealData().filter(x=>(cur==="الكل"||x.restCat===cur)&&(x.restName.includes(q)||(x.itemName&&x.itemName.includes(q))));
+if(!list.length){
+document.getElementById("grid").innerHTML=`<div class="empty"><div style="font-size:50px">🏪</div><h3>لسا ما في مطاعم</h3><p style="margin-top:8px">انت (زين) لسا ما ضفت مطعم من الأدمن<br>أو المطعم لسا ما ضاف أصنافو<br><br>روح على admin.html وضيف أول مطعم<br>وخلي المطعم يدخل على restaurant.html ويضيف أصنافو<br>ووقتها رح يطلعو هون فوراً</p></div>`;
+return;
+}
+document.getElementById("grid").innerHTML=list.map(x=>{
+if(x.itemName){
+return `<div class="card"><img src="${x.restImg}"><div class="card-body"><h3>${x.restName}</h3><p style="color:#888;font-size:13px">${x.restCat} • حلب</p><div class="row"><span>🍔 ${x.itemName}</span><span>💰 ${x.itemPrice.toLocaleString()} ل.س</span></div><p style="color:#888;font-size:12px">${x.itemDesc}</p><button onclick="addToCart('${x.restName} - ${x.itemName}',${x.itemPrice})" style="width:100%;margin-top:10px;background:#1DB954;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold">+ أضف للسلة - من ${x.restName}</button></div></div>`;
+} else {
+return `<div class="card"><img src="${x.restImg}"><div class="card-body"><h3>${x.restName}</h3><p style="color:#888">المطعم انضاف، بس لسا ما ضاف أصنافو</p></div></div>`;
+}
+}).join("");
+}
+function addToCart(n,p){
+let u=JSON.parse(localStorage.getItem("talabak_current_customer")||"null");
+if(!u){document.getElementById("regModal").style.display="flex";return;}
+cnt++; total+=p;
+document.getElementById("cartBar").style.display="flex";
+document.getElementById("cartText").innerText=`السلة: ${cnt} وجبة - ${total.toLocaleString()} ل.س`;
+document.getElementById("orderDetails").innerHTML=`الزبون: ${u.name}<br>الرقم: ${u.phone}<br>العنوان: ${u.address}<br>الطلب: ${n}<br>المجموع: ${total} ل.س<br>محفظتك: ${(u.wallet||0).toLocaleString()} ل.س`;
+toast("تمت الإضافة ✅");
+}
+document.getElementById("offerBtn").onclick=()=>toast("اطلب من الأصناف الحقيقية تحت 👇");
+document.getElementById("bell").onclick=()=>{refreshWallet();toast("محفظتك: "+(JSON.parse(localStorage.getItem("talabak_current_customer")||"{}").wallet||0).toLocaleString()+" ل.س 💰");};
+document.getElementById("checkoutBtn").onclick=()=>{if(cnt===0){toast("السلة فاضية");return;}document.getElementById("orderModal").style.display="flex";};
+document.getElementById("trackBtn").onclick=()=>{document.getElementById("orderModal").style.display="none";toast("تم إرسال طلبك للمطعم");};
+document.getElementById("closeBtn").onclick=()=>{document.getElementById("orderModal").style.display="none";};
+document.getElementById("cartBtn").onclick=()=>{toast(cnt?`السلة: ${cnt} وجبة - ${total} ل.س`:"السلة فاضية");};
+document.getElementById("ordersBtn").onclick=()=>{toast("ما عندك طلبات بعد");};
+renderCats();render();refreshWallet();
+</script>
+</body>
+</html>
