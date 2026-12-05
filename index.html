@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طلبك - حلب | توصيل أكل</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none}
+body{background:#F6F8F6}
+header{background:#1DB954;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:22px}
+header span{background:white;color:#1DB954;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.search{margin:16px;background:white;border-radius:12px;padding:12px;display:flex;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.search input{border:none;outline:none;flex:1;font-size:15px; -webkit-user-select:text; user-select:text}
+.offer{margin:0 16px;background:linear-gradient(135deg,#1DB954,#0FA344);color:white;border-radius:16px;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.offer h2{font-size:28px}
+.offer button{background:#FFC107;border:none;padding:8px 16px;border-radius:20px;font-weight:bold;margin-top:10px;cursor:pointer}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px;scrollbar-width:none}
+.cats button{border:none;padding:9px 18px;border-radius:20px;background:white;cursor:pointer;font-weight:bold;white-space:nowrap}
+.cats button.active{background:#1DB954;color:white}
+.grid{padding:0 16px 90px;display:grid;gap:16px}
+.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);cursor:pointer}
+.card img{width:100%;height:170px;object-fit:cover}
+.card-body{padding:12px}
+.card-body h3{font-size:17px}
+.row{display:flex;justify-content:space-between;margin-top:6px;color:#666;font-size:13px}
+.rating{background:#E8F5E9;color:#1DB954;padding:4px 8px;border-radius:8px;font-weight:bold}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee}
+.bottom div{text-align:center;font-size:12px;color:#888;cursor:pointer}
+.bottom div.active{color:#1DB954;font-weight:bold}
+.cart-float{position:fixed;bottom:75px;left:16px;right:16px;background:#1DB954;color:white;padding:14px;border-radius:12px;display:none;justify-content:space-between;font-weight:bold}
+#orderModal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+.modal{background:white;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px}
+.modal button{width:100%;background:#1DB954;color:white;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;margin-top:12px}
+.topbar{display:flex;gap:8px;padding:0 16px}
+.topbar button{flex:1;border:none;padding:11px;border-radius:12px;font-weight:bold;background:white;cursor:pointer}
+.topbar button.active{background:#1DB954;color:white}
+.section{padding:16px;display:flex;justify-content:space-between}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:100;font-size:14px}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="toast"></div>
+<header><div><div style="font-size:12px;opacity:.8">توصيل إلى</div><b>حلب - الفرقان 📍</b></div><span id="bell">🔔 3</span></header>
+<div class="search">🔍 <input id="searchInput" placeholder="ابحث عن مطعم أو وجبة... شاورما، برغر..." oninput="filter()"></div>
+<div class="topbar"><button class="active">🛵 توصيل</button><button>🏃 استلام</button><button>🍽️ حجز</button></div><br>
+<div class="offer"><div><h2>خصم 30%</h2><p>على أول طلب لك في حلب</p><p>كود: HALAB30</p><button id="offerBtn">اطلب الآن</button></div><div style="font-size:50px">🍔</div></div>
+<div class="cats" id="cats"></div>
+<div class="section"><h3>مطاعم قريبة منك 🔥</h3><a href="#" style="color:#1DB954;text-decoration:none;font-weight:bold">الكل ←</a></div>
+<div class="grid" id="grid"></div>
+<div class="cart-float" id="cartBar"><span id="cartText">السلة: 0 وجبة</span><span id="checkoutBtn">اطلب الآن →</span></div>
+<div class="bottom"><div class="active">🏠<br>الرئيسية</div><div id="cartBtn">🛒<br>السلة</div><div id="ordersBtn">📦<br>طلباتي</div><div id="accBtn">👤<br>حسابي</div></div>
+<div id="orderModal"><div class="modal"><h3>✅ تم استلام طلبك!</h3><p style="margin:10px 0;color:#666">رقم الطلب: #1234<br>المطعم: <span id="orderRest"></span><br>وقت التوصيل المتوقع: 25-35 دقيقة<br>السايق: أحمد - 0933xxxxxx</p><div style="background:#F6F8F6;padding:12px;border-radius:10px">🚴 السايق استلم طلبك... جاري التوصيل<br><progress value="60" max="100" style="width:100%"></progress></div><button id="trackBtn">تتبع الطلب</button><button style="background:#eee;color:#333" id="closeBtn">إغلاق</button></div></div>
+<script>
+function toast(t){let e=document.getElementById("toast");e.innerText=t;e.style.display="block";setTimeout(()=>e.style.display="none",1800);}
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("copy",e=>e.preventDefault());
+const defaultRestaurants=[
+{id:1,name:"شاورما أبو عبدو",cat:"شاورما",img:"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600",rating:4.8,time:"20-30 د",fee:"مجاني",price:35000},
+{id:2,name:"برغر هاوس حلب",cat:"برغر",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600",rating:4.7,time:"25-35 د",fee:"5000 ل.س",price:45000},
+{id:3,name:"بيتزا روما",cat:"بيتزا",img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600",rating:4.9,time:"30-40 د",fee:"3000 ل.س",price:60000},
+{id:4,name:"مشاوي الحلبي",cat:"مشاوي",img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=600",rating:4.8,time:"35-45 د",fee:"4000 ل.س",price:80000},
+{id:5,name:"حلويات النفيسة",cat:"حلويات",img:"https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600",rating:4.9,time:"15-25 د",fee:"مجاني",price:25000},
+];
+// المطاعم اللي انت بتضيفها من الأدمن بتطلع هون فوراً
+let adminRests=JSON.parse(localStorage.getItem("talabak_rests")||"[]");
+let adminAsRests=adminRests.map((r,i)=>({id:100+i,name:r.name,cat:r.cat||"شاورما",img:r.img||"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600",rating:4.8,time:"20-30 د",fee:"مجاني",price:35000}));
+let restaurants=[...adminAsRests, ...defaultRestaurants];
+let currentCat="الكل", cartCount=0, cartTotal=0;
+const cats=["الكل","شاورما","برغر","بيتزا","مشاوي","حلويات"];
+function renderCats(){document.getElementById("cats").innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");}
+function setCat(c){currentCat=c;renderCats();render();}
+function filter(){render();}
+function render(){
+const q=document.getElementById("searchInput").value.toLowerCase();
+const list=restaurants.filter(r=>(currentCat==="الكل"||r.cat===currentCat)&&(r.name.includes(q)||r.cat.includes(q)));
+document.getElementById("grid").innerHTML=list.map(r=>`<div class="card"><img src="${r.img}"><div class="card-body"><div style="display:flex;justify-content:space-between"><h3>${r.name}</h3><span class="rating">⭐ ${r.rating}</span></div><div class="row"><span>⏱ ${r.time} • 🚴 ${r.fee}</span><span>💰 ${r.price.toLocaleString()} ل.س</span></div><button onclick="addToCart('${r.name}',${r.price})" style="width:100%;margin-top:10px;background:#1DB954;color:white;border:none;padding:10px;border-radius:10px;font-weight:bold">+ أضف للسلة</button></div></div>`).join("")||"<p style='text-align:center;color:#888'>لا يوجد مطعم بهذا الاسم، جرب اسم تاني</p>";
+}
+function addToCart(name,price){cartCount++;cartTotal+=price;document.getElementById("cartBar").style.display="flex";document.getElementById("cartText").innerText=`السلة: ${cartCount} وجبة - ${cartTotal.toLocaleString()} ل.س`;document.getElementById("orderRest").innerText=name;toast("تمت الإضافة للسلة ✅");}
+document.getElementById("offerBtn").onclick=()=>toast("تم تفعيل كود HALAB30 ✅");
+document.getElementById("bell").onclick=()=>toast("عندك 3 اشعارات جديدة");
+document.getElementById("checkoutBtn").onclick=()=>{if(cartCount===0){toast("السلة فاضية");return;}document.getElementById("orderModal").style.display="flex";};
+document.getElementById("trackBtn").onclick=()=>{document.getElementById("orderModal").style.display="none";toast("السايق على الطريق إليك 🚴");};
+document.getElementById("closeBtn").onclick=()=>document.getElementById("orderModal").style.display="none";
+document.getElementById("cartBtn").onclick=()=>toast(cartCount?`السلة: ${cartCount} وجبة - ${cartTotal.toLocaleString()} ل.س`:"السلة فاضية");
+document.getElementById("ordersBtn").onclick=()=>toast("طلبك: شاورما أبو عبدو - قيد التوصيل");
+document.getElementById("accBtn").onclick=()=>toast("حسابي: زين - الفرقان");
+renderCats();render();
+</script>
+</body>
+</html>
