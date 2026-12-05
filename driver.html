@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلبك سايق - درايفر</title>
+<style>
+*{
+box-sizing:border-box;
+font-family:Tahoma;
+-webkit-touch-callout:none;
+user-select:none;
+}
+body{
+margin:0;
+background:#111;
+color:#fff;
+padding-bottom:40px;
+}
+header{
+background:#FF6B00;
+padding:16px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+header h2{
+font-size:19px;
+margin:0;
+}
+header p{
+opacity:.9;
+font-size:13px;
+margin-top:4px;
+}
+.switch{
+background:#fff;
+color:#111;
+border:none;
+padding:10px 16px;
+border-radius:20px;
+font-weight:bold;
+cursor:pointer;
+}
+.earn{
+background:#1DB954;
+margin:14px;
+padding:16px;
+border-radius:16px;
+display:flex;
+justify-content:space-between;
+}
+.earn small{
+opacity:.9;
+}
+.earn b{
+font-size:22px;
+}
+.map{
+background:#222;
+margin:0 14px;
+padding:26px;
+text-align:center;
+border-radius:16px;
+border:2px dashed #444;
+}
+.map b{
+font-size:18px;
+}
+.map p{
+color:#aaa;
+margin-top:6px;
+}
+.card{
+background:#222;
+margin:14px;
+padding:16px;
+border-radius:16px;
+}
+.card h3{
+margin:0 0 8px 0;
+}
+.new{
+background:#fff;
+color:#111;
+margin:14px;
+padding:16px;
+border-radius:16px;
+}
+.btn{
+width:100%;
+border:none;
+padding:14px;
+border-radius:12px;
+font-weight:bold;
+font-size:16px;
+cursor:pointer;
+margin-top:8px;
+}
+.green{
+background:#1DB954;
+color:#fff;
+}
+.gray{
+background:#333;
+color:#fff;
+}
+.orange{
+background:#FF6B00;
+color:#fff;
+}
+input{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:none;
+margin-top:8px;
+background:#333;
+color:#fff;
+user-select:text;
+}
+.nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#222;
+display:flex;
+justify-content:space-around;
+padding:12px 0;
+}
+.nav div{
+text-align:center;
+font-size:12px;
+color:#888;
+}
+.nav div.active{
+color:#FF6B00;
+font-weight:bold;
+}
+.history p{
+padding:8px 0;
+border-bottom:1px solid #333;
+font-size:14px;
+margin:0;
+}
+#toast{
+position:fixed;
+top:80px;
+left:50%;
+transform:translateX(-50%);
+background:#fff;
+color:#111;
+padding:10px 18px;
+border-radius:20px;
+display:none;
+z-index:100;
+}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="toast"></div>
+<div id="login">
+<header>
+<h2>🏍️ دخول السايق</h2>
+<p>الاسم وكلمة السر اللي عطاك ياها زين</p>
+</header>
+<div class="card">
+<h3>🔐 تسجيل دخول</h3>
+<p style="color:#aaa;font-size:13px">اذا ما بتعرف كلمة السر، احكي مع زين 0934845767</p>
+<input id="lName" placeholder="اسمك - مثال: أحمد">
+<input id="lPass" type="password" placeholder="كلمة السر - مثال: ahmad123">
+<button class="btn green" onclick="login()">دخول ✅</button>
+</div>
+<div class="card">
+<h3>ℹ️ كيف بتصير سايق؟</h3>
+<p style="color:#aaa;font-size:14px;line-height:1.8">
+1. زين بيضيفك من الأدمن<br>
+2. بيعطيك اسم وكلمة سر<br>
+3. بتدخل هون فيهن<br>
+4. بتوصلك الطلبات الحقيقية فقط<br>
+5. ما في طلبات وهمية
+</p>
+</div>
+</div>
+<div id="app" style="display:none">
+<header>
+<div>
+<h2 id="welcome">أهلا أحمد</h2>
+<p>حلب - الفرقان</p>
+</div>
+<button class="switch" id="statusBtn" onclick="toggle()">🟢 متاح</button>
+</header>
+<div class="earn">
+<div>
+<small>أرباح اليوم - حقيقي</small><br>
+<b id="todayEarn">0 ل.س</b><br>
+<small id="todayCount">0 توصيلة</small>
+</div>
+<div style="text-align:left">
+<small>هذا الأسبوع</small><br>
+<b>0 ل.س</b><br>
+<small>0 توصيلة</small>
+</div>
+</div>
+<div class="map">
+<b>🗺️ خريطة التوصيل</b>
+<p>انت هون: الفرقان<br>بس يوصلك طلب حقيقي، بيطلعلك هون<br>من وين لوين وكم أجرتك</p>
+<button class="btn orange" onclick="toast('فتح خرائط غوغل...')">فتح GPS 🧭</button>
+</div>
+<div id="ordersBox"></div>
+<div class="card">
+<h3>📦 الطلب الحالي</h3>
+<p id="currentOrder" style="color:#aaa">لا يوجد طلب حالي<br>فعّل زر متاح مشان توصلك طلبات حقيقية</p>
+<div style="display:flex;gap:8px">
+<button class="btn green" style="flex:1" onclick="toast('لسا ما عندك طلب حقيقي')">استلمت من المطعم</button>
+<button class="btn orange" style="flex:1" onclick="toast('لسا ما عندك طلب حقيقي')">تم التوصيل ✅</button>
+</div>
+<button class="btn gray" onclick="toast('لسا ما عندك زبون')">📞 اتصل بالزبون</button>
+<button class="btn gray" onclick="toast('لسا ما عندك مطعم')">📞 اتصل بالمطعم</button>
+</div>
+<div class="card history">
+<h3>📋 سجل اليوم - حقيقي</h3>
+<div id="historyList">
+<p>لسا ما عملت ولا توصيلة اليوم<br>بس تقبل طلب حقيقي، بيطلعلك هون</p>
+</div>
+</div>
+<div class="card">
+<h3>💰 سحب الأرباح</h3>
+<p style="color:#aaa;font-size:13px">رصيدك القابل للسحب: 0 ل.س<br>الأرباح من الطلبات الحقيقية فقط</p>
+<input placeholder="رقم شام كاش / سيرياتل">
+<button class="btn green" onclick="toast('لسا ما عندك أرباح حقيقية')">سحب الأرباح 💸</button>
+<button class="btn gray" onclick="logout()">تسجيل خروج</button>
+</div>
+<br><br>
+<div class="nav">
+<div class="active">🏠<br>الرئيسية</div>
+<div>🗺️<br>الخريطة</div>
+<div>💰<br>أرباحي</div>
+<div>👤<br>حسابي</div>
+</div>
+</div>
+<script>
+function toast(t){
+let e=document.getElementById("toast");
+e.innerText=t;
+e.style.display="block";
+setTimeout(()=>e.style.display="none",2000);
+}
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("copy",e=>e.preventDefault());
+let online=true;
+function login(){
+let n=document.getElementById("lName").value;
+let pw=document.getElementById("lPass").value;
+let arr=JSON.parse(localStorage.getItem("talabak_drivers")||"[]");
+let found=arr.find(x=>x.name===n&&x.pass===pw);
+if(!found){
+toast("❌ الاسم أو كلمة السر غلط! احكي مع زين");
+return;
+}
+localStorage.setItem("talabak_current_driver",n);
+showApp(n);
+}
+function showApp(n){
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("welcome").innerText="أهلا "+n+" 🏍️";
+renderOrders();
+}
+function logout(){
+localStorage.removeItem("talabak_current_driver");
+location.reload();
+}
+function toggle(){
+online=!online;
+document.getElementById("statusBtn").innerText=online?"🟢 متاح":"🔴 أوفلاين";
+toast(online?"صرت متاح! رح توصلك طلبات حقيقية":"صرت أوفلاين");
+}
+function renderOrders(){
+document.getElementById("ordersBox").innerHTML=`
+<div class="new">
+<h3>🔔 طلبات حقيقية</h3>
+<p style="color:#555">لسا ما وصلك طلب حقيقي<br>بس يطلب زبون من مطعم حقيقي، رح يطلعلك هون فوراً<br>مع اسم المطعم وعنوان الزبون وأجرتك</p>
+</div>`;
+}
+function accept(){
+toast("لسا ما عندك طلب حقيقي");
+}
+let cur=localStorage.getItem("talabak_current_driver");
+if(cur) showApp(cur);
+</script>
+</body>
+</html>
