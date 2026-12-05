@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلبك مطعم</title>
+<style>
+*{
+box-sizing:border-box;
+font-family:Tahoma;
+-webkit-touch-callout:none;
+user-select:none;
+}
+body{
+margin:0;
+background:#FFF5F5;
+padding-bottom:40px;
+}
+header{
+background:#D32F2F;
+color:#fff;
+padding:16px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+header h2{
+font-size:19px;
+margin:0;
+}
+header p{
+opacity:.9;
+font-size:13px;
+margin-top:4px;
+}
+.open{
+background:#fff;
+color:#1DB954;
+border:none;
+padding:8px 14px;
+border-radius:20px;
+font-weight:bold;
+cursor:pointer;
+}
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr 1fr;
+gap:10px;
+padding:14px;
+}
+.stat{
+background:#fff;
+padding:12px;
+border-radius:14px;
+text-align:center;
+}
+.stat small{
+color:#888;
+}
+.stat b{
+display:block;
+font-size:18px;
+color:#D32F2F;
+margin-top:4px;
+}
+.box{
+background:#fff;
+margin:14px;
+padding:14px;
+border-radius:16px;
+}
+.box h3{
+margin:0 0 8px 0;
+}
+.box p{
+color:#888;
+font-size:13px;
+}
+.order{
+background:#fff;
+margin:0 14px 12px;
+padding:14px;
+border-radius:16px;
+border-right:5px solid #1DB954;
+}
+.item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px 0;
+border-bottom:1px solid #eee;
+}
+input{
+width:100%;
+padding:11px;
+border:1px solid #ddd;
+border-radius:10px;
+margin-top:8px;
+user-select:text;
+}
+textarea{
+width:100%;
+padding:11px;
+border:1px solid #ddd;
+border-radius:10px;
+margin-top:8px;
+user-select:text;
+}
+select{
+width:100%;
+padding:11px;
+border:1px solid #ddd;
+border-radius:10px;
+margin-top:8px;
+}
+button{
+border:none;
+padding:11px;
+border-radius:10px;
+font-weight:bold;
+color:#fff;
+cursor:pointer;
+margin-top:8px;
+}
+.green{
+background:#1DB954;
+}
+.red{
+background:#D32F2F;
+}
+.orange{
+background:#FF6B00;
+}
+.gray{
+background:#eee;
+color:#333;
+}
+.nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#fff;
+display:flex;
+justify-content:space-around;
+padding:12px 0;
+border-top:1px solid #eee;
+}
+.nav div{
+text-align:center;
+font-size:12px;
+color:#888;
+}
+.nav div.active{
+color:#D32F2F;
+font-weight:bold;
+}
+#toast{
+position:fixed;
+top:80px;
+left:50%;
+transform:translateX(-50%);
+background:#111;
+color:#fff;
+padding:10px 18px;
+border-radius:20px;
+display:none;
+z-index:100;
+}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="toast"></div>
+<div id="login">
+<header>
+<h2>👨‍🍳 دخول المطعم</h2>
+<p>الاسم وكلمة السر اللي عطاك ياها زين</p>
+</header>
+<div class="box">
+<h3>🔐 تسجيل دخول</h3>
+<p>اذا ما بتعرف كلمة السر، احكي مع زين 0934845767</p>
+<input id="lName" placeholder="اسم المطعم - مثال: شاورما أبو عبدو">
+<input id="lPass" type="password" placeholder="كلمة السر - مثال: abdo123">
+<button class="green" style="width:100%" onclick="login()">دخول ✅</button>
+</div>
+<div class="box">
+<h3>ℹ️ كيف بيشتغل؟</h3>
+<p>1. زين بيضيفك من الأدمن</p>
+<p>2. بتدخل هون بكلمة السر</p>
+<p>3. بتضيف أصنافك بنفسك</p>
+<p>4. أصنافك بتطلع فوراً عند الزبون</p>
+</div>
+</div>
+<div id="app" style="display:none">
+<header>
+<div>
+<h2 id="welcome">مطعم</h2>
+<p>حلب - مفتوح 🟢</p>
+</div>
+<button class="open" id="openBtn" onclick="toggleOpen()">🟢 مفتوح</button>
+</header>
+<div class="stats">
+<div class="stat">
+<small>طلبات اليوم</small>
+<b id="todayOrders">0</b>
+</div>
+<div class="stat">
+<small>أصنافي</small>
+<b id="myItemsCount">0</b>
+</div>
+<div class="stat">
+<small>تقييمي</small>
+<b>⭐ -</b>
+</div>
+</div>
+<h3 style="padding:0 14px">🔔 طلبات حقيقية</h3>
+<div id="realOrders"></div>
+<div class="box">
+<h3>🍽️ أصنافي - انا الوحيد اللي بضيفهن</h3>
+<p>اللي بتضيفو هون بيطلع فوراً عند الزبون بالاندكس</p>
+<p>ما في شي من عند زين ولا من عندي، بس انت</p>
+<div id="items"></div>
+</div>
+<div class="box">
+<h3>➕ إضافة وجبة جديدة</h3>
+<input id="iName" placeholder="اسم الوجبة - مثال: شاورما عربي">
+<input id="iPrice" placeholder="السعر - مثال: 35000">
+<textarea id="iDesc" placeholder="وصف الوجبة (اختياري)"></textarea>
+<select id="iCat">
+<option>شاورما</option>
+<option>برغر</option>
+<option>بيتزا</option>
+<option>مشاوي</option>
+<option>حلويات</option>
+</select>
+<button class="green" style="width:100%" onclick="addItem()">+ إضافة الوجبة ✅</button>
+</div>
+<div class="box">
+<h3>💰 أرباحي</h3>
+<p>أرباحك بتنحسب من الطلبات الحقيقية فقط</p>
+<p>عمولة طلبك: 10%</p>
+<button class="green" style="width:100%" onclick="toast('لسا ما عندك أرباح حقيقية')">سحب الأرباح 💸</button>
+<button class="gray" style="width:100%" onclick="logout()">تسجيل خروج</button>
+</div>
+<br><br>
+<div class="nav">
+<div class="active">🏠<br>الرئيسية</div>
+<div>📦<br>الطلبات</div>
+<div>🍽️<br>القائمة</div>
+<div>👤<br>حسابي</div>
+</div>
+</div>
+<script>
+function toast(t){
+let e=document.getElementById("toast");
+e.innerText=t;
+e.style.display="block";
+setTimeout(()=>e.style.display="none",2000);
+}
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("copy",e=>e.preventDefault());
+let curRest="";
+let isOpen=true;
+function toggleOpen(){
+isOpen=!isOpen;
+document.getElementById("openBtn").innerText=isOpen?"🟢 مفتوح":"🔴 مسكر";
+toast(isOpen?"فتحت المطعم":"سكرت المطعم");
+}
+function login(){
+let n=document.getElementById("lName").value;
+let pw=document.getElementById("lPass").value;
+let a=JSON.parse(localStorage.getItem("talabak_rests")||"[]");
+let f=a.find(x=>x.name===n&&x.pass===pw);
+if(!f){toast("❌ غلط! احكي مع زين");return;}
+curRest=n;
+localStorage.setItem("talabak_current_rest",n);
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("welcome").innerText="👨‍🍳 "+n;
+render();
+renderOrders();
+}
+function logout(){
+localStorage.removeItem("talabak_current_rest");
+location.reload();
+}
+function addItem(){
+let n=document.getElementById("iName").value;
+let p=document.getElementById("iPrice").value;
+let d=document.getElementById("iDesc").value;
+let c=document.getElementById("iCat").value;
+if(!n||!p){toast("اكتب الاسم والسعر");return;}
+let a=JSON.parse(localStorage.getItem("talabak_rests")||"[]");
+let i=a.findIndex(x=>x.name===curRest);
+if(i===-1)return;
+if(!a[i].items)a[i].items=[];
+a[i].items.push({name:n,price:p,desc:d,cat:c});
+localStorage.setItem("talabak_rests",JSON.stringify(a));
+document.getElementById("iName").value="";
+document.getElementById("iPrice").value="";
+document.getElementById("iDesc").value="";
+render();
+toast("تم إضافة "+n+" ✅ صارت تطلع عند الزبون");
+}
+function render(){
+let a=JSON.parse(localStorage.getItem("talabak_rests")||"[]");
+let m=a.find(x=>x.name===curRest);
+if(!m)return;
+let items=m.items||[];
+document.getElementById("myItemsCount").innerText=items.length;
+document.getElementById("items").innerHTML=items.length?items.map((it,i)=>{
+return `<div class="item"><div><b>🍔 ${it.name}</b><br><small>${it.price} ل.س - ${it.desc||""}</small></div><button class="red" style="width:auto;padding:6px 10px" onclick="del(${i})">حذف</button></div>`;
+}).join(""):"<p>لسا ما ضفت ولا صنف، ضيف أول وجبة فوق 👆</p>";
+}
+function del(i){
+let a=JSON.parse(localStorage.getItem("talabak_rests")||"[]");
+let idx=a.findIndex(x=>x.name===curRest);
+a[idx].items.splice(i,1);
+localStorage.setItem("talabak_rests",JSON.stringify(a));
+render();
+}
+function renderOrders(){
+document.getElementById("realOrders").innerHTML="<div class='order'><p>لسا ما وصلك طلب حقيقي<br>بس يطلب زبون من أصنافك رح يطلعلك هون</p></div>";
+document.getElementById("todayOrders").innerText="0";
+}
+let saved=localStorage.getItem("talabak_current_rest");
+if(saved){
+curRest=saved;
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("welcome").innerText="👨‍🍳 "+saved;
+render();
+renderOrders();
+}
+</script>
+</body>
+</html>
