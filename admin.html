@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلبك أدمن - زين 0934845767</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma;-webkit-touch-callout:none;user-select:none}
+body{margin:0;background:#F6F8F6;padding-bottom:40px}
+header{background:#0B3D2E;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header h2{font-size:20px;margin:0}
+header p{opacity:.8;font-size:13px;margin-top:4px}
+.logout{background:#fff;color:#0B3D2E;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.tabs{display:flex;gap:8px;padding:14px;overflow-x:auto}
+.tabs button{border:none;padding:10px 16px;border-radius:20px;background:#fff;font-weight:bold;cursor:pointer;white-space:nowrap}
+.tabs button.active{background:#1DB954;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+.card{background:#fff;padding:14px;border-radius:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card small{color:#888}
+.card b{font-size:20px;color:#1DB954;display:block;margin-top:6px}
+.box{background:#fff;margin:14px;padding:16px;border-radius:16px}
+.box h3{margin:0 0 8px 0}
+.box p{color:#888;font-size:13px}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px;user-select:text}
+select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
+button{border:none;padding:12px;border-radius:10px;font-weight:bold;color:#fff;cursor:pointer}
+.green{background:#1DB954}
+.red{background:#D32F2F}
+.orange{background:#FF6B00}
+.gold{background:#FFC107;color:#111}
+.gray{background:#eee;color:#333}
+.cust{border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#F9FFFA}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:100}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="toast"></div>
+<header>
+<div>
+<h2>👑 طلبك أدمن - زين</h2>
+<p>رقمك: 0934845767 - حلب</p>
+<p>انت صاحب التطبيق</p>
+</div>
+<button class="logout" onclick="toast('تم تسجيل الخروج')">خروج</button>
+</header>
+<div class="tabs">
+<button class="active">لوحة التحكم</button>
+<button>الطلبات</button>
+<button>المطاعم</button>
+<button>السواقين</button>
+<button>الزباين</button>
+<button>المالية</button>
+</div>
+<div class="grid">
+<div class="card"><small>أرباح اليوم - حقيقي</small><b id="todayMoney">0 ل.س</b></div>
+<div class="card"><small>طلبات اليوم - حقيقي</small><b id="todayOrders">0</b></div>
+<div class="card"><small>زباين سجلو</small><b id="custCount">0</b></div>
+<div class="card"><small>مطاعم حقيقية</small><b id="restCount">0</b></div>
+<div class="card"><small>سواقين حقيقيين</small><b id="driverCount">0</b></div>
+<div class="card"><small>أصناف حقيقية</small><b id="itemCount">0</b></div>
+</div>
+<div class="box">
+<h3>👥 الزباين اللي سجلو - اضغط على الزبون لتعبي محفظتو 💰</h3>
+<p>كل زبون بيعبي اسمو ورقمو وعنوانو بالاندكس، بيطلعلك هون - كبس على اسمو وعبيلو</p>
+<input id="searchCust" placeholder="ابحث باسم الزبون أو رقمو..." oninput="renderCustomers()">
+<div id="custList" style="margin-top:12px"></div>
+</div>
+<div class="box">
+<h3>🏪 إضافة مطعم جديد - انت بتضيفو</h3>
+<p>المطعم رح يطلع بالاندكس بس بعد ما هو يضيف أصنافو</p>
+<input id="rName" placeholder="اسم المطعم - مثال: شاورما أبو عبدو">
+<input id="rPhone" placeholder="رقم المطعم">
+<select id="rCat"><option>شاورما</option><option>برغر</option><option>بيتزا</option><option>مشاوي</option><option>حلويات</option></select>
+<input id="rPass" placeholder="كلمة السر - انت حددها - مثال: abdo123">
+<input id="rImg" placeholder="رابط صورة المطعم (اختياري)">
+<button class="red" style="width:100%;margin-top:10px" onclick="addRest()">إضافة المطعم ✅</button>
+<div id="restsList" style="margin-top:10px"></div>
+</div>
+<div class="box">
+<h3>🏍️ إضافة سايق جديد - انت بتضيفو</h3>
+<p>السايق بيدخل بكلمة السر اللي انت بتعطيه ياها</p>
+<input id="dName" placeholder="اسم السايق - مثال: أحمد">
+<input id="dPhone" placeholder="رقم السايق">
+<input id="dPass" placeholder="كلمة السر - انت حددها - مثال: ahmad123">
+<button class="green" style="width:100%;margin-top:10px" onclick="addDriver()">إضافة السايق ✅</button>
+<div id="driversList" style="margin-top:10px"></div>
+</div>
+<div class="box">
+<h3>🔔 الطلبات الحقيقية</h3>
+<p>بس الطلبات اللي الزبون طلبها فعلاً من أصناف حقيقية</p>
+<div id="orders"></div>
+</div>
+<script>
+function toast(t){let e=document.getElementById("toast");e.innerText=t;e.style.display="block";setTimeout(()=>e.style.display="none",2000);}
+document.addEventListener("contextmenu",e=>e.preventDefault());document.addEventListener("copy",e=>e.preventDefault());
+function get(k){return JSON.parse(localStorage.getItem(k)||"[]");}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function renderCustomers(){
+let q=(document.getElementById("searchCust").value||"").toLowerCase();
+let all=get("talabak_customers");
+let arr=all.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));
+document.getElementById("custCount").innerText=all.length;
+document.getElementById("custList").innerHTML=arr.length?arr.map((c,i)=>{
+let realIdx=all.findIndex(x=>x.phone===c.phone);
+return `<div class="cust" onclick="openWallet(${realIdx})" style="cursor:pointer">
+<b>👤 ${c.name} - اضغط لتعبي محفظتو 👆</b><br>
+📞 ${c.phone}<br>
+📍 ${c.address}<br>
+💰 محفظتو: <b style="color:#1DB954;font-size:16px">${(c.wallet||0).toLocaleString()} ل.س</b><br>
+🕒 ${c.last||""}<br>
+<input id="w${realIdx}" type="number" placeholder="مبلغ الشحن - مثال: 50000" onclick="event.stopPropagation()" style="width:70%;display:inline-block">
+<button class="gold" style="width:auto;padding:10px" onclick="event.stopPropagation();addWallet(${realIdx})">+ عبي 💰</button>
+<button class="red" style="width:auto;padding:10px" onclick="event.stopPropagation();delCust(${realIdx})">حذف</button>
+</div>`;
+}).join(""):"<p>لسا ما سجل حدا</p>";
+}
+function openWallet(i){
+let a=get("talabak_customers");
+let c=a[i];
+let v=prompt("كم بدك تعبي لمحفظة "+c.name+" ؟\nمحفظتو هلأ: "+(c.wallet||0)+" ل.س\nاكتب المبلغ - مثال: 50000");
+if(!v) return;
+let amt=parseInt(v);
+if(!amt||amt<=0){toast("اكتب مبلغ صح");return;}
+a[i].wallet=(a[i].wallet||0)+amt;
+save("talabak_customers",a);
+toast("تم شحن "+amt.toLocaleString()+" ل "+c.name+" ✅");
+renderCustomers();
+}
+function addWallet(i){
+let inp=document.getElementById("w"+i);
+let amt=parseInt(inp.value||"0");
+if(!amt||amt<=0){toast("اكتب المبلغ أولاً");return;}
+let a=get("talabak_customers");
+a[i].wallet=(a[i].wallet||0)+amt;
+save("talabak_customers",a);
+toast("تم شحن "+amt.toLocaleString()+" ل "+a[i].name+" ✅ صار عندو "+a[i].wallet.toLocaleString());
+renderCustomers();
+}
+function delCust(i){let a=get("talabak_customers");a.splice(i,1);save("talabak_customers",a);renderCustomers();}
+function addRest(){
+let n=document.getElementById("rName").value;
+let p=document.getElementById("rPhone").value;
+let c=document.getElementById("rCat").value;
+let pw=document.getElementById("rPass").value;
+let img=document.getElementById("rImg").value;
+if(!n||!pw){toast("اكتب الاسم وكلمة السر");return;}
+let a=get("talabak_rests");a.push({name:n,phone:p,cat:c,pass:pw,img:img,items:[]});save("talabak_rests",a);toast("تم إضافة "+n);renderAll();
+}
+function addDriver(){
+let n=document.getElementById("dName").value;
+let p=document.getElementById("dPhone").value;
+let pw=document.getElementById("dPass").value;
+if(!n||!pw){toast("اكتب الاسم وكلمة السر");return;}
+let a=get("talabak_drivers");a.push({name:n,phone:p,pass:pw});save("talabak_drivers",a);toast("تم إضافة السايق "+n);renderAll();
+}
+function delR(i){let a=get("talabak_rests");a.splice(i,1);save("talabak_rests",a);renderAll();}
+function delD(i){let a=get("talabak_drivers");a.splice(i,1);save("talabak_drivers",a);renderAll();}
+function renderAll(){
+renderCustomers();
+let r=get("talabak_rests");let d=get("talabak_drivers");
+document.getElementById("restCount").innerText=r.length;
+document.getElementById("driverCount").innerText=d.length;
+let totalItems=0;r.forEach(x=>{if(x.items) totalItems+=x.items.length;});
+document.getElementById("itemCount").innerText=totalItems;
+document.getElementById("restsList").innerHTML=r.map((x,i)=>`<p>🏪 ${x.name} - ${x.cat} - السر: ${x.pass} - أصنافو: ${(x.items||[]).length} <button class="red" style="width:auto;padding:4px 8px" onclick="delR(${i})">حذف</button></p>`).join("")||"لسا ما ضفت مطعم";
+document.getElementById("driversList").innerHTML=d.map((x,i)=>`<p>🏍️ ${x.name} - السر: ${x.pass} <button class="red" style="width:auto;padding:4px 8px" onclick="delD(${i})">حذف</button></p>`).join("")||"لسا ما ضفت سايق";
+document.getElementById("orders").innerHTML="<p>لسا ما وصلك طلب حقيقي</p>";
+}
+renderAll();
+</script>
+</body>
+</html>
